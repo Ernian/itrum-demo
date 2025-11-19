@@ -1,0 +1,6 @@
+[submodule "itrum-userservice"]
+	path = itrum-userservice
+	url = https://github.com/Ernian/itrum-userservice.git
+[submodule "itrum-transactionservice"]
+	path = itrum-transactionservice
+	url = https://github.com/Ernian/itrum-transactionservice.git

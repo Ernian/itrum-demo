@@ -1,0 +1,77 @@
+version: '3.8'
+services:
+  itrum-userservice:
+    build:
+      context: ./itrum-userservice
+    container_name: itrum-userservice
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://master_postgres:5432/postgres
+      - SPRING_DATA_REDIS_HOST=master_redis
+      - SPRING_KAFKA_BOOTSTRAP-SERVERS=master_kafka:9092
+    ports:
+      - '8087:8087'
+    networks:
+      - microservices-network
+    depends_on:
+      - master_postgres
+      - master_redis
+      - master_kafka
+
+  itrum-transactionservice:
+    build:
+      context: ./itrum-transactionservice
+    container_name: itrum-transactionservice
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://master_postgres:5432/postgres
+      - SPRING_DATA_REDIS_HOST=master_redis
+      - SPRING_KAFKA_BOOTSTRAP-SERVERS=master_kafka:9092
+    ports:
+      - '8088:8088'
+    networks:
+      - microservices-network
+    depends_on:
+      - master_postgres
+      - master_redis
+      - master_kafka
+
+  master_postgres:
+    image: postgres:17.7
+    environment:
+      - POSTGRES_USER=user
+      - POSTGRES_PASSWORD=password
+      - POSTGRES_DB=postgres
+    ports:
+      - '5432:5432'
+    networks:
+      - microservices-network
+
+  master_redis:
+    image: redis/redis-stack:7.4.0-v8
+    ports:
+      - "6379:6379"
+    networks:
+      - microservices-network
+
+  master_kafka:
+    image: 'apache/kafka:4.1.1'
+    ports:
+      - '9092:9092'
+    networks:
+      - microservices-network
+    environment:
+      - KAFKA_NODE_ID=1
+      - KAFKA_PROCESS_ROLES=broker,controller
+      - KAFKA_LISTENERS=PLAINTEXT://:9092,CONTROLLER://:9093
+      - KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://master_kafka:9092
+      - KAFKA_CONTROLLER_LISTENER_NAMES=CONTROLLER
+      - KAFKA_LISTENER_SECURITY_PROTOCOL_MAP=CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      - KAFKA_CONTROLLER_QUORUM_VOTERS=1@master_kafka:9093
+      - KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=1
+      - KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR=1
+      - KAFKA_TRANSACTION_STATE_LOG_MIN_ISR=1
+      - KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS=0
+      - KAFKA_NUM_PARTITIONS=3
+
+networks:
+  microservices-network:
+    driver: bridge
